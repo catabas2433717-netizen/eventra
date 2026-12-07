@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tickora | Customer Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+body{background:#080b11;color:#f3f4f6;font-family:Inter,Arial,sans-serif}.panel{background:#111723;border:1px solid #293344}.pink{background:#9f1239}.muted{color:#94a3b8}.event-card{transition:.2s}.event-card:hover{transform:translateY(-3px);border-color:#9f1239}.modal{background:#080b11f2}.seat{border:1px solid #475569;border-radius:7px;padding:8px 4px;font-size:11px}.seat.selected{background:#9f1239;border-color:#fb7185}.seat.taken{background:#334155;color:#64748b;cursor:not-allowed}.hidden{display:none!important}.inp{width:100%;margin-top:6px;background:#030712;border:1px solid #374151;border-radius:8px;padding:12px;font-size:14px}.inp:focus{outline:none;border-color:#fb7185}.pay{border:1px solid #293344;border-radius:12px;padding:12px;cursor:pointer;background:#080b11}.pay:hover{border-color:#9f1239}.pay.active{border-color:#fb7185;background:#9f123940}button:disabled{opacity:.45;cursor:not-allowed}
+</style>
+<script src="assets/app.js"></script>
+<script>Eventra.requireRole('customer');</script>
+</head>
+<body class="min-h-screen">
+<header class="sticky top-0 z-30 bg-gray-950/95 border-b border-gray-800">
+ <div class="max-w-7xl mx-auto px-5 py-4 flex justify-between items-center gap-4">
+  <a href="#" class="flex items-center gap-3"><span class="w-10 h-10 rounded-xl bg-rose-950 text-rose-400 grid place-items-center"><i class="fa-solid fa-ticket"></i></span><span><b class="text-xl">Tickora</b><small class="block text-gray-400 text-[10px]">Your Plans, Your Tickets, Your Moments.</small></span></a>
+  <nav class="flex gap-4 text-sm"><button onclick="showSection('discover')" class="navbtn text-rose-400">Discover</button><button onclick="showSection('tickets')" class="navbtn text-gray-300">My Tickets</button></nav>
+  <button onclick="Eventra.signOut()" class="text-xs text-gray-300 border border-gray-700 rounded-lg px-3 py-2">Log out</button>
+ </div>
+</header>
+<main class="max-w-7xl mx-auto p-5">
+<section id="discoverSection">
+ <div class="rounded-2xl border border-gray-800 p-8 md:p-12 min-h-64 flex flex-col justify-center" style="background:linear-gradient(90deg,#080b11 10%,#080b11c9),url('https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=1600&q=80') center/cover">
+  <p class="text-rose-400 text-xs tracking-widest font-bold">YOUR NEXT EXPERIENCE</p><h1 class="text-4xl md:text-6xl font-extrabold mt-3">Make room for<br><span class="text-rose-400">great moments.</span></h1>
+  <p class="muted mt-4 max-w-xl">Discover events, choose your tickets, and keep your digital passes in one place.</p>
+  <div class="flex flex-col sm:flex-row gap-3 mt-6 max-w-2xl"><input id="searchInput" oninput="renderEvents()" placeholder="Search events or venues..." class="flex-1 bg-gray-950 border border-gray-700 rounded-xl px-4 py-3 text-sm"><select id="categoryFilter" onchange="renderEvents()" class="bg-gray-950 border border-gray-700 rounded-xl px-4 py-3 text-sm"><option value="">All categories</option><option>Concert</option><option>Workshop</option><option>Campus</option><option>Sports</option></select><button onclick="renderEvents()" class="pink rounded-xl px-6 py-3 font-bold">Search events</button></div>
+ </div>
+ <div class="grid sm:grid-cols-3 gap-4 my-6"><div class="panel rounded-xl p-5"><p class="muted text-xs">My tickets</p><b id="ticketCount" class="text-2xl">0</b></div><div class="panel rounded-xl p-5"><p class="muted text-xs">Available events</p><b id="eventCount" class="text-2xl">0</b></div><div class="panel rounded-xl p-5"><p class="muted text-xs">Digital passes</p><b class="text-2xl text-emerald-400">Ready</b></div></div>
+ <div class="flex justify-between items-end mb-4"><div><p class="text-rose-400 text-xs font-bold tracking-widest">FIND YOUR NEXT PLAN</p><h2 class="text-2xl font-bold mt-1">Explore events</h2></div><button onclick="showSection('tickets')" class="text-rose-400 text-sm">My tickets →</button></div>
+ <div id="eventGrid" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+</section>
+<section id="ticketsSection" class="hidden"><div class="flex justify-between items-center mb-5"><div><p class="text-rose-400 text-xs font-bold tracking-widest">YOUR BOOKINGS</p><h2 class="text-3xl font-bold mt-1">My Tickets</h2></div><button onclick="showSection('discover')" class="text-rose-400 text-sm">← Browse events</button></div><div id="myTickets" class="grid md:grid-cols-2 gap-4"></div></section>
+</main>
+<div id="bookingModal" class="modal hidden fixed inset-0 z-50 overflow-y-auto p-4"><div class="max-w-2xl mx-auto panel rounded-2xl p-6 my-8"><div class="flex justify-between"><h2 id="bookingTitle" class="text-2xl font-bold">Book tickets</h2><button onclick="closeBooking()" class="text-gray-400 text-xl">✕</button></div><p id="bookingInfo" class="muted text-sm mt-1"></p><div class="mt-5"><label class="text-xs muted">Ticket type</label><select id="tierSelect" onchange="updateTotal()" class="w-full mt-2 bg-gray-950 border border-gray-700 rounded-lg p-3"></select></div><div class="mt-4"><label class="text-xs muted">Quantity</label><input id="quantity" type="number" min="1" max="5" value="1" onchange="updateTotal()" oninput="updateTotal()" class="w-full mt-2 bg-gray-950 border border-gray-700 rounded-lg p-3"></div><div class="mt-5"><p class="text-sm font-semibold mb-2">Choose seats</p><div class="text-center text-xs muted mb-3">STAGE</div><div id="seatGrid" class="grid grid-cols-8 gap-2 max-w-md mx-auto"></div><p class="text-xs muted mt-3">Select the same number of seats as your ticket quantity. Gray seats are unavailable.</p></div><div class="mt-5 p-4 bg-gray-950 rounded-xl flex justify-between"><span class="muted">Subtotal</span><b id="bookingTotal" class="text-xl">₱0</b></div><button onclick="proceedCheckout()" class="pink w-full rounded-xl py-3 mt-4 font-bold">Proceed to checkout →</button><p class="text-[11px] muted mt-3">Prototype only: this does not charge money or process a real payment.</p><p id="bookingError" class="text-rose-400 text-sm mt-2"></p></div></div>
+<div id="checkoutModal" class="modal hidden fixed inset-0 z-50 overflow-y-auto p-4"><div class="max-w-5xl mx-auto panel rounded-2xl p-6 my-8">
+<div class="flex justify-between items-start"><div><p class="text-rose-400 text-xs font-bold tracking-widest">CHECKOUT</p><h2 class="text-2xl font-bold mt-1">Complete your booking</h2></div><button onclick="closeCheckout()" class="text-gray-400 text-xl">✕</button></div>
+<div class="grid md:grid-cols-5 gap-6 mt-6">
+<div class="md:col-span-3 space-y-7">
+<div><h3 class="font-bold"><i class="fa-solid fa-user text-rose-400 mr-2"></i>Personal information</h3>
+<div class="grid sm:grid-cols-2 gap-3 mt-3">
+<div class="sm:col-span-2"><label class="text-xs muted">Full name</label><input id="cName" autocomplete="name" placeholder="Juan Dela Cruz" class="inp"></div>
+<div><label class="text-xs muted">Age</label><input id="cAge" type="number" min="1" max="120" placeholder="21" class="inp"></div>
+<div><label class="text-xs muted">Phone number</label><input id="cPhone" type="tel" autocomplete="tel" placeholder="09XX XXX XXXX" class="inp"></div>
+<div class="sm:col-span-2"><label class="text-xs muted">Email address</label><input id="cEmail" type="email" autocomplete="email" placeholder="you@email.com" class="inp"></div>
+<div class="sm:col-span-2"><label class="text-xs muted">Address</label><textarea id="cAddress" rows="2" autocomplete="street-address" placeholder="House no., street, barangay, city, province" class="inp"></textarea></div>
+<div class="sm:col-span-2"><label class="text-xs muted">Other needs (optional)</label><textarea id="cNotes" rows="2" placeholder="Accessibility, dietary or other special requests" class="inp"></textarea></div>
+</div></div>
+<div><h3 class="font-bold"><i class="fa-solid fa-wallet text-rose-400 mr-2"></i>Mode of payment</h3>
+<div id="payMethods" class="grid sm:grid-cols-2 gap-3 mt-3"></div><div id="payDetails"></div></div>
+</div>
+<aside class="md:col-span-2"><div class="bg-gray-950 border border-gray-800 rounded-xl p-5 md:sticky md:top-4">
+<h3 class="font-bold">Order summary</h3><div id="sumBox" class="mt-4 text-sm"></div>
+<label class="flex gap-2 items-start text-xs muted mt-5"><input id="termsChk" type="checkbox" class="mt-0.5"><span>I confirm my details are correct and agree to the ticket terms. Tickets are non-refundable.</span></label>
+<button onclick="placeOrder()" class="pink w-full rounded-xl py-3 mt-4 font-bold">Place order</button>
+<button onclick="backToSeats()" class="w-full text-sm muted mt-3">← Back to seats</button>
+<p id="checkoutError" class="text-rose-400 text-sm mt-2"></p>
+<p class="text-[11px] muted mt-2">Prototype only: no real payment is processed and card details are never saved.</p>
+</div></aside></div></div></div>
+<div id="ticketModal" class="modal hidden fixed inset-0 z-50 overflow-y-auto p-4"><div class="max-w-md mx-auto panel rounded-2xl p-6 my-10 text-center"><button onclick="closeTicket()" class="float-right text-gray-400">✕</button><h2 class="text-2xl font-bold">Your digital ticket</h2><p class="muted text-xs mt-1">Present this code at the event entrance.</p><div id="qrCode" class="bg-white p-3 inline-block rounded-lg mt-5"></div><p id="ticketCode" class="font-mono text-rose-400 mt-4"></p><div id="ticketDetails" class="text-sm mt-3"></div><a href="#" id="receiptLink" class="block text-rose-400 underline text-sm mt-4">View e-receipt</a><button onclick="closeTicket()" class="pink rounded-lg px-6 py-2 mt-5">Done</button></div></div>
+<script>
+const DB={events:'tickora_events_v1',tickets:'tickora_tickets_v1'};
+const seedEvents=[
+{id:'EVT1001',name:'Campus Sound Fest',category:'Concert',venue:'CEU Malolos · Centrodome',date:'2026-12-12',time:'6:00 PM',description:'A night of music, performances, and campus memories.',capacity:500,sold:0,tiers:[{name:'General Admission',price:350,capacity:350},{name:'VIP',price:650,capacity:150}],status:'Published'},
+{id:'EVT1002',name:'FutureTech Summit',category:'Workshop',venue:'CEU Malolos · AVR',date:'2026-12-18',time:'1:00 PM',description:'Explore emerging technologies and practical IT skills.',capacity:250,sold:0,tiers:[{name:'Student',price:150,capacity:200},{name:'Regular',price:250,capacity:50}],status:'Published'},
+{id:'EVT1003',name:'Inter-Department Sportsfest',category:'Sports',venue:'CEU Malolos · Sports Grounds',date:'2027-01-10',time:'8:00 AM',description:'Cheer for your department and celebrate teamwork.',capacity:150,sold:0,tiers:[{name:'General',price:100,capacity:150}],status:'Published'}
+];
+function get(key,fallback=[]){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
+function save(key,value){localStorage.setItem(key,JSON.stringify(value))}
+function init(){if(!localStorage.getItem(DB.events))save(DB.events,seedEvents);renderEvents();renderTickets()}
+function money(n){return '₱'+Number(n).toLocaleString('en-PH')}
+function showSection(which){document.getElementById('discoverSection').classList.toggle('hidden',which!=='discover');document.getElementById('ticketsSection').classList.toggle('hidden',which!=='tickets');document.querySelectorAll('.navbtn').forEach((b,i)=>b.className='navbtn '+((i===(which==='discover'?0:1))?'text-rose-400':'text-gray-300'));if(which==='tickets')renderTickets()}
+function renderEvents(){const q=(document.getElementById('searchInput').value||'').toLowerCase(),cat=document.getElementById('categoryFilter').value;const events=get(DB.events).filter(e=>e.status==='Published'&&(!cat||e.category===cat)&&(`${e.name} ${e.venue} ${e.description}`.toLowerCase().includes(q)));document.getElementById('eventCount').textContent=events.length;document.getElementById('ticketCount').textContent=get(DB.tickets).length;document.getElementById('eventGrid').innerHTML=events.length?events.map(e=>`<article class="event-card panel rounded-2xl overflow-hidden"><div class="h-36 bg-gradient-to-br from-rose-950 to-gray-900 p-5 flex items-end"><span class="bg-rose-800 rounded-full px-3 py-1 text-xs">${esc(e.category)}</span></div><div class="p-5"><p class="text-xs text-rose-400">${new Date(e.date+'T00:00:00').toLocaleDateString()} · ${esc(e.time)}</p><h3 class="text-xl font-bold mt-2">${esc(e.name)}</h3><p class="muted text-xs mt-2"><i class="fa-solid fa-location-dot mr-2"></i>${esc(e.venue)}</p><p class="muted text-sm mt-3">${esc(e.description||'')}</p><div class="border-t border-gray-800 mt-4 pt-4 flex justify-between items-center"><div><small class="muted">Tickets from</small><b class="block">${money(Math.min(...e.tiers.map(t=>+t.price)))}</b></div><button onclick="openBooking('${e.id}')" class="pink rounded-lg px-4 py-2 text-sm font-semibold">Book now</button></div></div></article>`).join(''):'<p class="muted col-span-full py-10 text-center">No published events match your search.</p>'}
+let activeEvent=null;
+function openBooking(id){activeEvent=get(DB.events).find(e=>e.id===id);if(!activeEvent)return;document.getElementById('bookingTitle').textContent=activeEvent.name;document.getElementById('bookingInfo').textContent=activeEvent.date+' · '+activeEvent.venue;document.getElementById('tierSelect').innerHTML=activeEvent.tiers.map((t,i)=>`<option value="${i}">${esc(t.name)} — ${money(t.price)}</option>`).join('');document.getElementById('quantity').value=1;document.getElementById('bookingError').textContent='';drawSeats();updateTotal();document.getElementById('bookingModal').classList.remove('hidden')}
+function closeBooking(){document.getElementById('bookingModal').classList.add('hidden')}
+function drawSeats(){const booked=get(DB.tickets).filter(t=>t.eventId===activeEvent.id).flatMap(t=>t.seats);let html='';for(let i=1;i<=40;i++){let seat='S'+String(i).padStart(2,'0'),taken=booked.includes(seat);html+=`<button type="button" data-seat="${seat}" class="seat ${taken?'taken':''}" ${taken?'disabled':''} onclick="toggleSeat(this)">${seat}</button>`}document.getElementById('seatGrid').innerHTML=html}
+function toggleSeat(btn){const qty=Math.max(1,Math.min(5,+document.getElementById('quantity').value||1)),selected=document.querySelectorAll('.seat.selected');if(!btn.classList.contains('selected')&&selected.length>=qty){document.getElementById('bookingError').textContent='You can only select '+qty+' seat(s).';return}btn.classList.toggle('selected');document.getElementById('bookingError').textContent=''}
+function updateTotal(){if(!activeEvent)return;const qty=Math.max(1,Math.min(5,+document.getElementById('quantity').value||1));document.getElementById('quantity').value=qty;const tier=activeEvent.tiers[+document.getElementById('tierSelect').value||0];document.getElementById('bookingTotal').textContent=money(tier.price*qty);document.querySelectorAll('.seat.selected').forEach((s,i)=>{if(i>=qty)s.classList.remove('selected')})}
+function proceedCheckout(){const qty=+document.getElementById('quantity').value,tier=activeEvent.tiers[+document.getElementById('tierSelect').value],seats=[...document.querySelectorAll('.seat.selected')].map(x=>x.dataset.seat);const err=document.getElementById('bookingError');if(seats.length!==qty){err.textContent='Please select exactly '+qty+' available seat(s).';return}if(activeEvent.sold+qty>activeEvent.capacity){err.textContent='Not enough tickets remain.';return}pending={qty,tier,seats};closeBooking();openCheckout()}
+const METHODS=[{id:'gcash',name:'GCash',icon:'fa-mobile-screen',note:'Pay with your e-wallet'},{id:'maya',name:'Maya',icon:'fa-wallet',note:'Pay with your e-wallet'},{id:'card',name:'Credit / Debit Card',icon:'fa-credit-card',note:'Visa, Mastercard'},{id:'bank',name:'Bank Transfer',icon:'fa-building-columns',note:'Send then enter reference no.'},{id:'venue',name:'Pay at Venue',icon:'fa-store',note:'Pay at the entrance'}];
+const FEE=15,PHONE_RE=/^(\+63|63|0)9\d{9}$/;let pending=null,payMethod='';
+function $(id){return document.getElementById(id)}
+function openCheckout(){payMethod='';$('checkoutError').textContent='';$('termsChk').checked=false;renderPay();renderSummary();$('checkoutModal').classList.remove('hidden')}
+function closeCheckout(){$('checkoutModal').classList.add('hidden')}
+function backToSeats(){closeCheckout();$('bookingModal').classList.remove('hidden')}
+function selectPay(id){payMethod=id;$('checkoutError').textContent='';renderPay()}
+function renderPay(){$('payMethods').innerHTML=METHODS.map(m=>`<button type="button" onclick="selectPay('${m.id}')" class="pay text-left ${payMethod===m.id?'active':''}"><i class="fa-solid ${m.icon} text-rose-400 mr-2"></i><b class="text-sm">${m.name}</b><small class="muted block text-[11px] mt-1">${m.note}</small></button>`).join('');$('payDetails').innerHTML=payForm()}
+function payForm(){const lbl=t=>`<label class="text-xs muted">${t}</label>`;
+if(payMethod==='card')return `<div class="mt-4 grid sm:grid-cols-2 gap-3"><div class="sm:col-span-2">${lbl('Name on card')}<input id="cardName" class="inp"></div><div class="sm:col-span-2">${lbl('Card number')}<input id="cardNum" inputmode="numeric" maxlength="23" oninput="fmtCard(this)" placeholder="0000 0000 0000 0000" class="inp"></div><div>${lbl('Expiry')}<input id="cardExp" maxlength="5" oninput="fmtExp(this)" placeholder="MM/YY" class="inp"></div><div>${lbl('CVV')}<input id="cardCvv" type="password" inputmode="numeric" maxlength="4" class="inp"></div></div>`;
+if(payMethod==='gcash'||payMethod==='maya')return `<div class="mt-4">${lbl((payMethod==='gcash'?'GCash':'Maya')+' mobile number')}<input id="walletNo" type="tel" placeholder="09XX XXX XXXX" class="inp"></div><p class="text-[11px] muted mt-2">You will get a payment request on this number (demo).</p>`;
+if(payMethod==='bank')return `<div class="mt-4 p-4 bg-gray-950 rounded-xl text-sm"><p class="muted text-xs">Transfer to (demo account)</p><b>Tickora Events Inc.</b><p class="font-mono text-rose-400">0000-0000-00</p></div><div class="mt-3">${lbl('Reference / transaction no.')}<input id="bankRef" class="inp"></div>`;
+if(payMethod==='venue')return `<p class="mt-4 p-4 bg-gray-950 rounded-xl text-sm muted">Your seats are reserved. Pay the total at the entrance before entering. Show your QR ticket.</p>`;
+return `<p class="text-xs muted mt-3">Select a payment method to continue.</p>`}
+function renderSummary(){const {tier,qty,seats}=pending,sub=tier.price*qty,fee=FEE*qty,row=(a,b,c='')=>`<div class="flex justify-between gap-3 py-1 ${c}"><span class="muted">${a}</span><span class="text-right">${b}</span></div>`;
+$('sumBox').innerHTML=`<b>${esc(activeEvent.name)}</b><p class="muted text-xs mt-1">${esc(activeEvent.date)} · ${esc(activeEvent.time)}<br>${esc(activeEvent.venue)}</p><div class="border-t border-gray-800 mt-3 pt-3">${row('Ticket type',esc(tier.name))}${row('Price per ticket',money(tier.price))}${row('Quantity',qty)}${row('Seats',esc(seats.join(', ')))}</div><div class="border-t border-gray-800 mt-2 pt-3">${row('Subtotal',money(sub))}${row('Service fee ('+money(FEE)+' × '+qty+')',money(fee))}${row('Total','<b class="text-xl text-rose-400">'+money(sub+fee)+'</b>','items-center')}</div>`}
+function fmtCard(el){el.value=el.value.replace(/\D/g,'').slice(0,19).replace(/(.{4})/g,'$1 ').trim()}
+function fmtExp(el){let v=el.value.replace(/\D/g,'').slice(0,4);if(v.length>2)v=v.slice(0,2)+'/'+v.slice(2);el.value=v}
+function placeOrder(){const v=id=>$(id)?$(id).value.trim():'',err=$('checkoutError'),fail=m=>{err.textContent=m};
+const name=v('cName'),age=+v('cAge'),phone=v('cPhone').replace(/[\s-]/g,''),email=v('cEmail'),address=v('cAddress'),notes=v('cNotes');
+if(name.length<2)return fail('Enter your full name.');
+if(!(age>=1&&age<=120))return fail('Enter a valid age (1–120).');
+if(!PHONE_RE.test(phone))return fail('Enter a valid PH mobile number, e.g. 09171234567.');
+if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return fail('Enter a valid email address.');
+if(address.length<8)return fail('Enter your complete address.');
+if(!payMethod)return fail('Choose a mode of payment.');
+let detail='';
+if(payMethod==='card'){const num=v('cardNum').replace(/\s/g,''),exp=v('cardExp'),now=new Date();
+if(v('cardName').length<2)return fail('Enter the name on the card.');
+if(!/^\d{13,19}$/.test(num))return fail('Enter a valid card number.');
+if(!/^(0[1-9]|1[0-2])\/\d{2}$/.test(exp))return fail('Enter the expiry as MM/YY.');
+const [mm,yy]=exp.split('/').map(Number);if(2000+yy<now.getFullYear()||(2000+yy===now.getFullYear()&&mm<now.getMonth()+1))return fail('This card has expired.');
+if(!/^\d{3,4}$/.test(v('cardCvv')))return fail('Enter the 3 or 4 digit CVV.');
+detail='•••• '+num.slice(-4)}
+else if(payMethod==='gcash'||payMethod==='maya'){const w=v('walletNo').replace(/[\s-]/g,'');if(!PHONE_RE.test(w))return fail('Enter a valid e-wallet mobile number.');detail=w.slice(0,4)+'•••'+w.slice(-4)}
+else if(payMethod==='bank'){if(v('bankRef').length<6)return fail('Enter the bank reference number (at least 6 characters).');detail=v('bankRef')}
+if(!$('termsChk').checked)return fail('Please agree to the ticket terms.');
+const tickets=get(DB.tickets),booked=tickets.filter(t=>t.eventId===activeEvent.id).flatMap(t=>t.seats),{tier,qty,seats}=pending;
+if(seats.some(x=>booked.includes(x))){closeCheckout();drawSeats();$('bookingError').textContent='Some seats were just taken. Please choose again.';$('bookingModal').classList.remove('hidden');return}
+const m=METHODS.find(x=>x.id===payMethod),sub=tier.price*qty,fee=FEE*qty;
+const ticket={id:'TK-'+Date.now().toString(36).toUpperCase(),eventId:activeEvent.id,eventName:activeEvent.name,date:activeEvent.date,venue:activeEvent.venue,tier:tier.name,quantity:qty,seats,subtotal:sub,fee,total:sub+fee,status:'Valid',customer:{name,age,phone,email,address,notes},payment:{method:m.name,detail,status:payMethod==='venue'?'Pay at venue':'Paid (demo)',ref:'PAY-'+Date.now().toString(36).toUpperCase()},createdAt:new Date().toISOString()};
+tickets.push(ticket);save(DB.tickets,tickets);const events=get(DB.events),e=events.find(x=>x.id===activeEvent.id);e.sold+=qty;save(DB.events,events);
+closeCheckout();renderEvents();renderTickets();openTicket(ticket.id)}
+function renderTickets(){const tickets=get(DB.tickets);document.getElementById('ticketCount').textContent=tickets.length;document.getElementById('myTickets').innerHTML=tickets.length?tickets.slice().reverse().map(t=>`<article class="panel rounded-xl p-5"><div class="flex justify-between"><span class="text-xs text-rose-400">${esc(t.tier)}</span><span class="text-xs ${t.status==='Checked in'?'text-emerald-400':'text-sky-400'}">${esc(t.status)}</span></div><h3 class="text-xl font-bold mt-2">${esc(t.eventName)}</h3><p class="muted text-xs mt-2">${esc(t.date)} · ${esc(t.venue)}</p><p class="text-sm mt-3">Seat(s): ${esc(t.seats.join(', '))}</p>${t.payment?'<p class="muted text-xs mt-1"><i class="fa-solid fa-credit-card mr-1"></i>'+esc(t.payment.method)+' · '+esc(t.payment.status)+'</p>':''}<div class="border-t border-gray-800 mt-4 pt-4 flex justify-between items-center"><span class="font-bold">${money(t.total)}</span><button onclick="openTicket('${t.id}')" class="pink rounded-lg px-4 py-2 text-xs">View QR ticket</button></div></article>`).join(''):'<p class="muted col-span-full py-10 text-center">You have no tickets yet. Explore events to make your first booking.</p>'}
+function openTicket(id){const t=get(DB.tickets).find(x=>x.id===id);if(!t)return;document.getElementById('qrCode').innerHTML='';if(window.QRCode)new QRCode(document.getElementById('qrCode'),{text:t.id,width:180,height:180});else document.getElementById('qrCode').textContent=t.id;document.getElementById('ticketCode').textContent=t.id;document.getElementById('receiptLink').href='e-receipt.html?id='+t.id;document.getElementById('ticketDetails').innerHTML=`<b>${esc(t.eventName)}</b><br>${esc(t.date)} · ${esc(t.tier)}<br>Seats: ${esc(t.seats.join(', '))}${t.customer?'<br>Name: '+esc(t.customer.name):''}${t.payment?'<br>Payment: '+esc(t.payment.method)+' · '+esc(t.payment.status)+'<br>Ref: '+esc(t.payment.ref):''}<br><span class="text-rose-400">${money(t.total)}</span>`;document.getElementById('ticketModal').classList.remove('hidden')}
+function closeTicket(){document.getElementById('ticketModal').classList.add('hidden')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+window.addEventListener('storage',e=>{if(e.key===DB.events||e.key===DB.tickets){renderEvents();renderTickets()}});init();
+</script></body></html>

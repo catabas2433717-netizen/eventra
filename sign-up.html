@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eventra | Create account</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {theme:{extend:{colors:{brand:{500:'#9f1239',600:'#881337',700:'#4c0519'},darkbg:'#080b11',cardbg:'#111723'},fontFamily:{sans:['Inter','sans-serif']}}}};
+  </script>
+  <style>
+    body{background:#080b11;font-family:Inter,sans-serif}
+    .panel{background:#111723;border:1px solid rgba(71,85,105,.35)}
+    .side{background:linear-gradient(180deg,rgba(8,11,17,.55) 0%,rgba(8,11,17,.95) 100%),linear-gradient(90deg,rgba(8,11,17,.6),rgba(8,11,17,.1)),url('https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1400&q=85') center/cover}
+    .field{background:#0b0f17;border:1px solid #1e293b;transition:border-color .15s,box-shadow .15s}
+    .field:focus-within{border-color:#9f1239;box-shadow:0 0 0 3px rgba(159,18,57,.22)}
+    .field.invalid{border-color:#e11d48}
+    .field input{background:transparent;outline:none;width:100%}
+    .role-active{background:rgba(159,18,57,.18);color:#fda4af;border-color:rgba(159,18,57,.5)}
+    .strength span{height:4px;border-radius:4px;background:#1e293b;transition:background .2s}
+  </style>
+  <script src="assets/app.js"></script>
+</head>
+<body class="min-h-screen text-gray-100 antialiased">
+  <div class="min-h-screen lg:grid lg:grid-cols-2">
+
+    <!-- Left: brand panel -->
+    <aside class="side hidden lg:flex flex-col justify-between p-12 border-r border-gray-800 lg:sticky lg:top-0 lg:h-screen">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-950/80 border border-rose-800/70 text-rose-400 grid place-items-center"><i class="fa-solid fa-ticket text-lg"></i></div>
+        <span class="text-xl font-extrabold tracking-tight">Eventra<span class="text-rose-500">.</span></span>
+      </div>
+      <div class="max-w-md">
+        <h2 class="text-4xl font-extrabold leading-tight tracking-tight">Join the next great event.</h2>
+        <p class="mt-4 text-sm leading-7 text-gray-300">Create a free account to book seats and keep your tickets in one place, or to publish and run your own events.</p>
+        <div class="mt-8 space-y-3 text-sm text-gray-300">
+          <p><i class="fa-solid fa-chair text-rose-400 w-6"></i>Pick your seats before they're gone</p>
+          <p><i class="fa-solid fa-qrcode text-rose-400 w-6"></i>Get digital QR passes instantly</p>
+          <p><i class="fa-solid fa-chart-column text-rose-400 w-6"></i>Track sales and check-ins as an organizer</p>
+        </div>
+      </div>
+      <p class="text-xs text-gray-500">© 2026 Eventra. Every event deserves a great experience.</p>
+    </aside>
+
+    <!-- Right: form -->
+    <main class="flex items-center justify-center px-5 py-10">
+      <div class="w-full max-w-md">
+        <div class="lg:hidden flex items-center gap-3 mb-8">
+          <div class="w-10 h-10 rounded-xl bg-rose-950/80 border border-rose-800/70 text-rose-400 grid place-items-center"><i class="fa-solid fa-ticket text-lg"></i></div>
+          <span class="text-xl font-extrabold tracking-tight">Eventra<span class="text-rose-500">.</span></span>
+        </div>
+
+        <h1 class="text-3xl font-extrabold tracking-tight">Create your account</h1>
+        <p class="text-sm text-gray-500 mt-2">It only takes a minute.</p>
+
+        <div class="panel rounded-2xl p-6 sm:p-7 mt-7">
+          <!-- Role toggle -->
+          <p class="text-xs text-gray-400 mb-2">I want to</p>
+          <div class="grid grid-cols-2 gap-2 mb-6" id="roles">
+            <button type="button" data-role="customer" class="role-active border rounded-xl py-3 text-sm font-semibold flex items-center justify-center gap-2 border-gray-700 text-gray-400 transition"><i class="fa-solid fa-ticket"></i> Attend events</button>
+            <button type="button" data-role="organizer" class="border rounded-xl py-3 text-sm font-semibold flex items-center justify-center gap-2 border-gray-700 text-gray-400 transition"><i class="fa-solid fa-calendar-check"></i> Organize events</button>
+          </div>
+
+          <form id="signup-form" novalidate class="space-y-5">
+            <div>
+              <label for="name" class="text-xs font-medium text-gray-300">Full name</label>
+              <div class="field rounded-xl mt-2 px-4 py-3 flex items-center gap-3 text-sm">
+                <i class="fa-regular fa-user text-gray-500"></i>
+                <input id="name" type="text" autocomplete="name" placeholder="Alex Santos" class="placeholder-gray-600">
+              </div>
+            </div>
+
+            <div>
+              <label for="email" class="text-xs font-medium text-gray-300">Email address</label>
+              <div class="field rounded-xl mt-2 px-4 py-3 flex items-center gap-3 text-sm">
+                <i class="fa-regular fa-envelope text-gray-500"></i>
+                <input id="email" type="email" autocomplete="email" placeholder="you@example.com" class="placeholder-gray-600">
+              </div>
+            </div>
+
+            <div>
+              <label for="phone" class="text-xs font-medium text-gray-300">Mobile number <span class="text-gray-600 font-normal">(optional)</span></label>
+              <div class="field rounded-xl mt-2 px-4 py-3 flex items-center gap-3 text-sm">
+                <i class="fa-solid fa-phone text-gray-500"></i>
+                <span class="text-gray-500">+63</span>
+                <input id="phone" type="tel" autocomplete="tel-national" placeholder="912 345 6789" class="placeholder-gray-600">
+              </div>
+            </div>
+
+            <!-- Organizer-only field -->
+            <div id="org-field" class="hidden">
+              <label for="org" class="text-xs font-medium text-gray-300">Organization or school</label>
+              <div class="field rounded-xl mt-2 px-4 py-3 flex items-center gap-3 text-sm">
+                <i class="fa-regular fa-building text-gray-500"></i>
+                <input id="org" type="text" placeholder="e.g. CEU Malolos Student Council" class="placeholder-gray-600">
+              </div>
+            </div>
+
+            <div>
+              <label for="password" class="text-xs font-medium text-gray-300">Password</label>
+              <div class="field rounded-xl mt-2 px-4 py-3 flex items-center gap-3 text-sm">
+                <i class="fa-solid fa-lock text-gray-500"></i>
+                <input id="password" type="password" autocomplete="new-password" placeholder="At least 8 characters" class="placeholder-gray-600">
+                <button type="button" id="toggle-pw" aria-label="Show password" class="text-gray-500 hover:text-gray-300"><i class="fa-regular fa-eye"></i></button>
+              </div>
+              <div class="strength grid grid-cols-4 gap-1.5 mt-3"><span></span><span></span><span></span><span></span></div>
+              <p id="strength-text" class="text-[11px] text-gray-600 mt-2">Use 8+ characters with a mix of letters, numbers, and symbols.</p>
+            </div>
+
+            <div>
+              <label for="confirm" class="text-xs font-medium text-gray-300">Confirm password</label>
+              <div class="field rounded-xl mt-2 px-4 py-3 flex items-center gap-3 text-sm">
+                <i class="fa-solid fa-lock text-gray-500"></i>
+                <input id="confirm" type="password" autocomplete="new-password" placeholder="Re-enter your password" class="placeholder-gray-600">
+              </div>
+            </div>
+
+            <label class="flex items-start gap-2.5 text-xs text-gray-400 cursor-pointer select-none leading-5">
+              <input id="terms" type="checkbox" class="w-4 h-4 rounded accent-rose-700 mt-0.5 shrink-0">
+              <span>I agree to the <a href="terms.html" target="_blank" class="text-rose-400 hover:text-rose-300 font-semibold">Terms of Service</a> and <a href="privacy.html" target="_blank" class="text-rose-400 hover:text-rose-300 font-semibold">Privacy Policy</a>.</span>
+            </label>
+
+            <p id="error" class="hidden text-xs text-rose-300 bg-rose-950/60 border border-rose-900 rounded-lg px-3 py-2.5"><i class="fa-solid fa-circle-exclamation mr-2"></i><span id="error-text"></span></p>
+
+            <button id="submit-btn" type="submit" class="w-full rounded-xl bg-rose-700 hover:bg-rose-600 py-3.5 text-sm font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-rose-900/30">
+              Create account
+            </button>
+          </form>
+        </div>
+
+        <p class="text-center text-sm text-gray-500 mt-6">Already have an account? <a href="sign-in.html" class="text-rose-400 hover:text-rose-300 font-semibold">Sign in</a></p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let role = 'customer';
+    const $ = id => document.getElementById(id);
+    const roleBtns = document.querySelectorAll('#roles button');
+    const form = $('signup-form'), btn = $('submit-btn');
+    const err = $('error'), errText = $('error-text');
+    const pw = $('password'), confirmPw = $('confirm');
+    const bars = document.querySelectorAll('.strength span');
+    const strengthText = $('strength-text');
+
+    // Role toggle (organizers also get an organization field)
+    roleBtns.forEach(b => b.addEventListener('click', () => {
+      role = b.dataset.role;
+      roleBtns.forEach(x => x.classList.toggle('role-active', x === b));
+      $('org-field').classList.toggle('hidden', role !== 'organizer');
+    }));
+
+    // Show / hide password
+    $('toggle-pw').addEventListener('click', e => {
+      const show = pw.type === 'password';
+      pw.type = show ? 'text' : 'password';
+      confirmPw.type = pw.type;
+      e.currentTarget.innerHTML = `<i class="fa-regular ${show ? 'fa-eye-slash' : 'fa-eye'}"></i>`;
+    });
+
+    // Password strength meter
+    pw.addEventListener('input', () => {
+      const v = pw.value;
+      let score = 0;
+      if (v.length >= 8) score++;
+      if (/[a-z]/.test(v) && /[A-Z]/.test(v)) score++;
+      if (/\d/.test(v)) score++;
+      if (/[^A-Za-z0-9]/.test(v)) score++;
+      const colors = ['#e11d48', '#f59e0b', '#eab308', '#10b981'];
+      const labels = ['Weak', 'Fair', 'Good', 'Strong'];
+      bars.forEach((b, i) => b.style.background = i < score ? colors[score - 1] : '#1e293b');
+      strengthText.textContent = v ? `Password strength: ${labels[Math.max(score - 1, 0)]}` : 'Use 8+ characters with a mix of letters, numbers, and symbols.';
+    });
+
+    function fail(msg, fieldId) {
+      document.querySelectorAll('.field').forEach(f => f.classList.remove('invalid'));
+      if (fieldId) $(fieldId).closest('.field').classList.add('invalid');
+      errText.textContent = msg;
+      err.classList.remove('hidden');
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      err.classList.add('hidden');
+      document.querySelectorAll('.field').forEach(f => f.classList.remove('invalid'));
+
+      if (!$('name').value.trim()) return fail('Enter your full name.', 'name');
+      if (!/^\S+@\S+\.\S+$/.test($('email').value.trim())) return fail('Enter a valid email address.', 'email');
+      if (role === 'organizer' && !$('org').value.trim()) return fail('Enter your organization or school name.', 'org');
+      if (pw.value.length < 8) return fail('Password must be at least 8 characters.', 'password');
+      if (pw.value !== confirmPw.value) return fail('Passwords do not match.', 'confirm');
+      if (!$('terms').checked) return fail('Agree to the Terms of Service and Privacy Policy to continue.');
+
+    btn.disabled = true; btn.innerHTML = 'Creating account...';
+Eventra.signUp({ name: $('name').value.trim(), email: $('email').value, phone: $('phone').value,
+                 org: $('org').value, password: pw.value, role })
+  .then(() => location.href = 'sign-in.html')
+  .catch(x => { btn.disabled = false; btn.textContent = 'Create account'; fail(x.message, 'email'); });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eventra | Sign in</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {theme:{extend:{colors:{brand:{500:'#9f1239',600:'#881337',700:'#4c0519'},darkbg:'#080b11',cardbg:'#111723'},fontFamily:{sans:['Inter','sans-serif']}}}};
+  </script>
+  <style>
+    body{background:#080b11;font-family:Inter,sans-serif}
+    .panel{background:#111723;border:1px solid rgba(71,85,105,.35)}
+    .side{background:linear-gradient(180deg,rgba(8,11,17,.55) 0%,rgba(8,11,17,.95) 100%),linear-gradient(90deg,rgba(8,11,17,.6),rgba(8,11,17,.1)),url('https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=1400&q=85') center/cover}
+    .field{background:#0b0f17;border:1px solid #1e293b;transition:border-color .15s,box-shadow .15s}
+    .field:focus-within{border-color:#9f1239;box-shadow:0 0 0 3px rgba(159,18,57,.22)}
+    .field input{background:transparent;outline:none;width:100%}
+    .role-active{background:rgba(159,18,57,.18);color:#fda4af;border-color:rgba(159,18,57,.5)}
+  </style>
+  <script src="assets/app.js"></script>
+</head>
+<body class="min-h-screen text-gray-100 antialiased">
+  <div class="min-h-screen lg:grid lg:grid-cols-2">
+
+    <!-- Left: brand panel -->
+    <aside class="side hidden lg:flex flex-col justify-between p-12 border-r border-gray-800">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-950/80 border border-rose-800/70 text-rose-400 grid place-items-center"><i class="fa-solid fa-ticket text-lg"></i></div>
+        <span class="text-xl font-extrabold tracking-tight">Eventra<span class="text-rose-500">.</span></span>
+      </div>
+      <div class="max-w-md">
+        <h2 class="text-4xl font-extrabold leading-tight tracking-tight">Your seat is waiting.</h2>
+        <p class="mt-4 text-sm leading-7 text-gray-300">Sign in to pick seats, keep your digital QR passes in one place, or manage your events and check-ins.</p>
+        <div class="mt-8 space-y-3 text-sm text-gray-300">
+          <p><i class="fa-solid fa-chair text-rose-400 w-6"></i>Choose your preferred seats</p>
+          <p><i class="fa-solid fa-qrcode text-rose-400 w-6"></i>Digital QR passes for fast entry</p>
+          <p><i class="fa-solid fa-shield-halved text-rose-400 w-6"></i>Secure ticketing</p>
+        </div>
+      </div>
+      <p class="text-xs text-gray-500">© 2026 Eventra. Every event deserves a great experience.</p>
+    </aside>
+
+    <!-- Right: form -->
+    <main class="flex items-center justify-center px-5 py-10">
+      <div class="w-full max-w-md">
+        <div class="lg:hidden flex items-center gap-3 mb-8">
+          <div class="w-10 h-10 rounded-xl bg-rose-950/80 border border-rose-800/70 text-rose-400 grid place-items-center"><i class="fa-solid fa-ticket text-lg"></i></div>
+          <span class="text-xl font-extrabold tracking-tight">Eventra<span class="text-rose-500">.</span></span>
+        </div>
+
+        <h1 class="text-3xl font-extrabold tracking-tight">Welcome back</h1>
+        <p class="text-sm text-gray-500 mt-2">Sign in to your Eventra account.</p>
+
+        <div class="panel rounded-2xl p-6 sm:p-7 mt-7">
+          <!-- Role toggle -->
+          <p class="text-xs text-gray-400 mb-2">I'm signing in as</p>
+          <div class="grid grid-cols-2 gap-2 mb-6" id="roles">
+            <button type="button" data-role="customer" class="role-active border rounded-xl py-3 text-sm font-semibold flex items-center justify-center gap-2 border-gray-700 text-gray-400 transition"><i class="fa-solid fa-user"></i> Attendee</button>
+            <button type="button" data-role="organizer" class="border rounded-xl py-3 text-sm font-semibold flex items-center justify-center gap-2 border-gray-700 text-gray-400 transition"><i class="fa-solid fa-calendar-check"></i> Organizer</button>
+          </div>
+
+          <form id="signin-form" novalidate class="space-y-5">
+            <div>
+              <label for="email" class="text-xs font-medium text-gray-300">Email address</label>
+              <div class="field rounded-xl mt-2 px-4 py-3 flex items-center gap-3 text-sm">
+                <i class="fa-regular fa-envelope text-gray-500"></i>
+                <input id="email" type="email" autocomplete="email" placeholder="you@example.com" class="placeholder-gray-600">
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between">
+                <label for="password" class="text-xs font-medium text-gray-300">Password</label>
+                <a href="#" class="text-xs text-rose-400 hover:text-rose-300 font-semibold">Forgot password?</a>
+              </div>
+              <div class="field rounded-xl mt-2 px-4 py-3 flex items-center gap-3 text-sm">
+                <i class="fa-solid fa-lock text-gray-500"></i>
+                <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" class="placeholder-gray-600">
+                <button type="button" id="toggle-pw" aria-label="Show password" class="text-gray-500 hover:text-gray-300"><i class="fa-regular fa-eye"></i></button>
+              </div>
+            </div>
+
+            <label class="flex items-center gap-2.5 text-xs text-gray-400 cursor-pointer select-none">
+              <input type="checkbox" class="w-4 h-4 rounded accent-rose-700"> Keep me signed in on this device
+            </label>
+
+            <p id="error" class="hidden text-xs text-rose-300 bg-rose-950/60 border border-rose-900 rounded-lg px-3 py-2.5"><i class="fa-solid fa-circle-exclamation mr-2"></i><span id="error-text"></span></p>
+
+            <button id="submit-btn" type="submit" class="w-full rounded-xl bg-rose-700 hover:bg-rose-600 py-3.5 text-sm font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-rose-900/30">
+              Sign in
+            </button>
+          </form>
+        </div>
+
+        <p class="text-center text-sm text-gray-500 mt-6">New to Eventra? <a href="sign-up.html" class="text-rose-400 hover:text-rose-300 font-semibold">Create an account</a></p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    let role = 'customer';
+    const roleBtns = document.querySelectorAll('#roles button');
+    const form = document.getElementById('signin-form');
+    const email = document.getElementById('email');
+    const pw = document.getElementById('password');
+    const err = document.getElementById('error');
+    const errText = document.getElementById('error-text');
+    const btn = document.getElementById('submit-btn');
+
+    // Role toggle
+    roleBtns.forEach(b => b.addEventListener('click', () => {
+      role = b.dataset.role;
+      roleBtns.forEach(x => x.classList.toggle('role-active', x === b));
+    }));
+
+    // Show / hide password
+    document.getElementById('toggle-pw').addEventListener('click', e => {
+      const show = pw.type === 'password';
+      pw.type = show ? 'text' : 'password';
+      e.currentTarget.innerHTML = `<i class="fa-regular ${show ? 'fa-eye-slash' : 'fa-eye'}"></i>`;
+    });
+
+    function showError(msg){ errText.textContent = msg; err.classList.remove('hidden'); }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      err.classList.add('hidden');
+
+      if (!email.value.trim() || !pw.value) return showError('Enter your email and password to sign in.');
+      if (!/^\S+@\S+\.\S+$/.test(email.value.trim())) return showError('Enter a valid email address.');
+      if (pw.value.length < 6) return showError('Password must be at least 6 characters.');
+
+      btn.disabled = true; btn.innerHTML = 'Signing in...';
+Eventra.signIn(email.value.trim(), pw.value, role)
+  .then(u => location.href = Eventra.home(u.role))
+  .catch(x => { btn.disabled = false; btn.textContent = 'Sign in'; showError(x.message); });
+    });
+  </script>
+</body>
+</html>

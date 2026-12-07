@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Eventra</title>
+  <script src="assets/app.js"></script>
+  <script>
+    const s = Eventra.session();
+    location.replace(s ? Eventra.home(s.role) : 'sign-in.html');
+  </script>
+</head>
+<body style="background:#080b11;color:#f3f4f6;font-family:Arial">
+  Loading… <a href="sign-in.html" style="color:#fb7185">Continue</a>
+</body>
+</html>

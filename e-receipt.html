@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tickora | E-Receipt</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{--bg:#080b11;--panel:#111723;--line:#293344;--rose:#9f1239;--rose-l:#fb7185;--paper:#f6f1e9;--ink:#1b1b22;--ink2:#6b6674;--ok:#0f7a4f}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:#f3f4f6;font-family:'DM Sans',Inter,Arial,sans-serif;padding:24px 16px 48px}
+.bar{max-width:420px;margin:0 auto 18px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.bar a{color:var(--rose-l);text-decoration:none}
+.bar a:focus-visible,button:focus-visible{outline:2px solid var(--rose-l);outline-offset:3px}
+
+/* the receipt paper */
+.receipt{max-width:420px;margin:0 auto;background:var(--paper);color:var(--ink);border-radius:6px;position:relative;
+ box-shadow:0 24px 60px #000a;
+ -webkit-mask:radial-gradient(circle 9px at 9px 100%,#0000 98%,#000) -9px 0/18px 100% repeat-x;
+ mask:radial-gradient(circle 9px at 9px 100%,#0000 98%,#000) -9px 0/18px 100% repeat-x;
+ padding-bottom:14px}
+.head{background:var(--rose);color:#fff;padding:26px 28px 22px;border-radius:6px 6px 0 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.3px}
+.brand i{width:34px;height:34px;border-radius:10px;background:#fff2;display:grid;place-items:center;font-style:normal}
+.head p{margin:10px 0 0;font-size:13px;opacity:.85}
+.paid{display:flex;justify-content:space-between;align-items:flex-end;margin-top:20px}
+.paid small{display:block;font-size:12px;opacity:.8}
+.paid b{font-size:34px;font-weight:800;letter-spacing:-1px;font-family:'DM Sans'}
+.stamp{border:2px solid #fff;border-radius:6px;padding:4px 10px;font-weight:800;font-size:13px;transform:rotate(-6deg);opacity:.95}
+
+.body{padding:22px 28px 6px;font-family:'IBM Plex Mono',monospace;font-size:13px}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}
+.meta small{display:block;color:var(--ink2);font-size:11px;margin-bottom:2px}
+.meta b{font-weight:500;word-break:break-word}
+.event{font-family:'DM Sans';font-size:21px;font-weight:800;line-height:1.2;margin:2px 0 4px;letter-spacing:-.3px}
+.sub{color:var(--ink2);font-size:12.5px;margin:0}
+hr{border:0;border-top:1.5px dashed #b9b2a6;margin:20px 0}
+.row{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.row span:first-child{color:var(--ink2)}
+.item{display:flex;justify-content:space-between;gap:12px}
+.item b{font-weight:500}
+.total{display:flex;justify-content:space-between;align-items:baseline;font-family:'DM Sans';font-weight:800;font-size:20px;margin-top:6px}
+.status{color:var(--ok);font-weight:500}
+
+.stub{padding:0 28px;text-align:center}
+.stub .qr{display:inline-block;background:#fff;padding:10px;border-radius:8px;border:1px solid #ddd5c8}
+.stub p{font-size:12px;color:var(--ink2);margin:10px 0 0;line-height:1.5}
+.code{font-family:'IBM Plex Mono',monospace;color:var(--rose);font-size:13px;margin-top:10px;font-weight:500}
+.fine{font-size:11px;color:var(--ink2);text-align:center;padding:18px 28px 8px;line-height:1.5}
+
+.actions{max-width:420px;margin:20px auto 0;display:flex;gap:10px}
+.actions button,.actions a{flex:1;text-align:center;text-decoration:none;font:700 14px 'DM Sans',Arial;padding:13px;border-radius:12px;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:#f3f4f6}
+.actions .primary{background:var(--rose);border-color:var(--rose)}
+.empty{max-width:420px;margin:60px auto;text-align:center;color:#94a3b8}
+
+@media print{
+ body{background:#fff;padding:0}.bar,.actions{display:none}
+ .receipt{box-shadow:none;-webkit-mask:none;mask:none;margin:0 auto}
+ .head{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style></head>
+<body>
+<div class="bar"><a href="customer-dashboard.html">&larr; Back to My Tickets</a><span style="color:#94a3b8">E-receipt</span></div>
+<div id="root"></div>
+<div class="actions" id="actions" hidden>
+ <button class="primary" onclick="window.print()">Save as PDF / Print</button>
+ <a href="customer-dashboard.html">Done</a>
+</div>
+
+<script>
+const TICKETS_KEY='tickora_tickets_v1';
+const money=n=>'₱'+Number(n).toLocaleString('en-PH',{minimumFractionDigits:0});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function getTickets(){try{return JSON.parse(localStorage.getItem(TICKETS_KEY))||[]}catch{return[]}}
+
+// Reads ?id=TK-XXXX from the URL. With no id, shows the latest booking. With no bookings, shows a sample.
+function findTicket(){
+  const id=new URLSearchParams(location.search).get('id'),all=getTickets();
+  if(id)return all.find(t=>t.id===id)||null;
+  if(all.length)return all[all.length-1];
+  return {id:'TK-SAMPLE1',eventName:'Campus Sound Fest',date:'2026-12-12',venue:'CEU Malolos · Centrodome',tier:'VIP',quantity:2,seats:['S12','S13'],total:1300,createdAt:new Date().toISOString(),sample:true};
+}
+
+function render(t){
+  const root=document.getElementById('root');
+  if(!t){root.innerHTML='<div class="empty"><h2 style="color:#f3f4f6">Receipt not found</h2><p>This booking is not saved on this browser. Go back to My Tickets and open the receipt from there.</p></div>';return}
+  const unit=(t.subtotal??t.total)/t.quantity;
+  const issued=new Date(t.createdAt);
+  const fmtD=d=>d.toLocaleDateString('en-PH',{year:'numeric',month:'short',day:'numeric'});
+  const eventDate=new Date(t.date+'T00:00:00');
+  root.innerHTML=`
+  <article class="receipt" aria-label="Receipt for ${esc(t.eventName)}">
+    <div class="head">
+      <div class="brand"><i>🎟</i>Tickora</div>
+      <p>Thanks for booking. Your tickets are confirmed.</p>
+      <div class="paid"><div><small>Amount paid</small><b>${money(t.total)}</b></div><span class="stamp">PAID</span></div>
+    </div>
+    <div class="body">
+      <div class="meta">
+        <div><small>Receipt no.</small><b>R-${esc(t.id.replace('TK-',''))}</b></div>
+        <div><small>Issued</small><b>${fmtD(issued)}</b></div>
+        <div><small>Payment</small><b>${esc(t.payment?.method||'Demo payment')}</b></div>
+        <div><small>Status</small><b class="status">${esc(t.status||'Valid')}</b></div>
+      </div>
+      <hr>
+      <p class="event">${esc(t.eventName)}</p>
+      <p class="sub">${fmtD(eventDate)} at ${esc(t.venue)}</p>
+      <hr>
+      <div class="item"><span>${esc(t.tier)} &times; ${t.quantity}</span><b>${money(unit)} each</b></div>
+      <div class="row"><span>Seats</span><span>${esc(t.seats.join(', '))}</span></div>
+      <hr>
+      <div class="row"><span>Subtotal</span><span>${money(t.subtotal??t.total)}</span></div>
+      <div class="row"><span>Service fee</span><span>${money(t.fee??0)}</span></div>
+      <div class="total"><span>Total</span><span>${money(t.total)}</span></div>
+      <hr>
+    </div>
+    <div class="stub">
+      <div class="qr" id="qr"></div>
+      <div class="code">${esc(t.id)}</div>
+      <p>Show this code at the entrance. One scan checks in all seats on this booking.</p>
+    </div>
+    <p class="fine">${t.sample?'This is a sample receipt. Book an event to see yours.<br>':''}Prototype only. No real payment was made and this is not an official receipt.</p>
+  </article>`;
+  const box=document.getElementById('qr');
+  if(window.QRCode)new QRCode(box,{text:t.id,width:132,height:132});else box.textContent=t.id;
+  document.getElementById('actions').hidden=false;
+}
+render(findTicket());
+</script>
+</body></html>

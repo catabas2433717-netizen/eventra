@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hehe - Admin Venue & Event Booking</title>
+    <style>
+        :root {
+            --bg-main: #090b10;
+            --bg-surface: #11151f;
+            --bg-card: #151a26;
+            --bg-input: #0d1018;
+            --border-subtle: #232a3b;
+            --crimson-primary: #d91b42;
+            --crimson-hover: #b81436;
+            --crimson-tint: rgba(217, 27, 66, 0.14);
+            --gold-accent: #eab308;
+            --gold-tint: rgba(234, 179, 8, 0.12);
+            --green-badge: #10b981;
+            --text-main: #f3f4f6;
+            --text-muted: #8b95a5;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background-color: var(--bg-surface);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .brand-icon {
+            background-color: var(--crimson-primary);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 8px;
+        }
+
+        .nav-pill {
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .nav-pill:hover {
+            color: var(--text-main);
+            background-color: rgba(255, 255, 255, 0.04);
+        }
+
+        .nav-pill.active {
+            background-color: var(--crimson-tint);
+            color: #ff4d6d;
+            border-color: rgba(217, 27, 66, 0.4);
+            font-weight: 600;
+        }
+
+        .admin-badge {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--crimson-primary);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--crimson-primary);
+        }
+
+        .main-content {
+            flex: 1;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 36px 24px;
+        }
+
+        .page-header {
+            margin-bottom: 28px;
+        }
+
+        .title-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+
+        .page-header h1 {
+            font-size: 1.85rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .live-tag {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .page-header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 24px;
+        }
+
+        .card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 26px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .card-header h2 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            letter-spacing: 0.02em;
+        }
+
+        /* Form Inputs */
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        input, select {
+            width: 100%;
+            background-color: var(--bg-input);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--crimson-primary);
+            box-shadow: 0 0 0 3px var(--crimson-tint);
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator,
+        input[type="time"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .venue-preview {
+            background-color: var(--bg-card);
+            border: 1px dashed #333e57;
+            border-radius: 10px;
+            padding: 12px 16px;
+            margin-bottom: 18px;
+            font-size: 0.88rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-muted);
+        }
+
+        .venue-preview strong {
+            color: var(--text-main);
+        }
+
+        .tier-box {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .tier-box-title {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .vip-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            border: 1.5px solid var(--gold-accent);
+            display: inline-block;
+        }
+
+        .std-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            border: 1.5px solid #4b5563;
+            display: inline-block;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background-color: var(--crimson-primary);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 0.98rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            box-shadow: 0 4px 15px rgba(217, 27, 66, 0.35);
+        }
+
+        .btn-submit:hover {
+            background-color: var(--crimson-hover);
+        }
+
+        .btn-submit:active {
+            transform: scale(0.99);
+        }
+
+        .booking-item {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-left: 4px solid var(--crimson-primary);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 14px;
+            transition: border-color 0.2s, transform 0.15s;
+        }
+
+        .booking-item:hover {
+            border-color: #38435e;
+            border-left-color: var(--crimson-primary);
+            transform: translateY(-2px);
+        }
+
+        .booking-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .booking-title {
+            font-weight: 700;
+            font-size: 1.02rem;
+            color: var(--text-main);
+        }
+
+        .badge {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 999px;
+        }
+
+        .booking-meta {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+
+        .booking-prices {
+            display: flex;
+            gap: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .price-pill-vip {
+            background-color: var(--gold-tint);
+            color: var(--gold-accent);
+            border: 1px solid rgba(234, 179, 8, 0.35);
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        .price-pill-std {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: #d1d5db;
+            border: 1px solid var(--border-subtle);
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 850px) {
+            .grid-layout {
+                grid-template-columns: 1fr;
+            }
+            .nav-links {
+                display: none;
+            }
+        }
+    </style>
+    <script src="assets/app.js"></script>
+    <script>Eventra.requireRole('organizer');</script>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="brand">
+            <div class="brand-icon">🎟️</div>
+            <span>Hehe</span>
+        </div>
+
+        <div class="nav-links">
+            <a href="organizer-dashboard.html" class="nav-pill" style="text-decoration:none">Dashboard</a>
+            <div class="nav-pill active">Venue Booking</div>
+            <a href="seating-chart.html" class="nav-pill" style="text-decoration:none">Seating Chart</a>
+            <div class="nav-pill">Gate Scanner</div>
+        </div>
+
+        <div class="admin-badge">
+            <span class="status-dot"></span>
+            <span>Admin Portal</span>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <div class="page-header">
+            <div class="title-row">
+                <h1>Venue & Event Booking</h1>
+                <span class="live-tag">● Admin Mode</span>
+            </div>
+            <p>Reserve a venue hall, schedule upcoming campus or live events, and configure VIP/Standard seat pricing.</p>
+        </div>
+
+        <div class="grid-layout">
+            <div class="card">
+                <div class="card-header">
+                    <h2>NEW VENUE RESERVATION</h2>
+                </div>
+
+                <form id="venueForm">
+                    <div class="form-group">
+                        <label for="eventName">Event Title</label>
+                        <input type="text" id="eventName" placeholder="e.g., CEU Sportsfest 2026" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="venueSelect">Select Venue</label>
+                        <select id="venueSelect" onchange="updateVenueInfo()">
+                            <option value="Main University Auditorium|500|₱15,000">Main University Auditorium (500 Cap.)</option>
+                            <option value="Grand Royale Gymnasium|1,200|₱25,000">Grand Royale Gymnasium (1,200 Cap.)</option>
+                            <option value="Kinemerut Open Grounds|800|₱18,000">Kinemerut Open Grounds (800 Cap.)</option>
+                            <option value="Tech Innovation Hall|250|₱8,500">Tech Innovation Hall (250 Cap.)</option>
+                        </select>
+                    </div>
+
+                    <div class="venue-preview" id="venueInfoBox">
+                        <span>Max Capacity: <strong>500 seats</strong></span>
+                        <span>Venue Rental Fee: <strong>₱15,000</strong></span>
+                    </div>
+
+                    <div class="row-2">
+                        <div class="form-group">
+                            <label for="eventDate">Event Date</label>
+                            <input type="date" id="eventDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="eventTime">Start Time</label>
+                            <input type="time" id="eventTime" value="18:00" required>
+                        </div>
+                    </div>
+
+                    <div class="tier-box">
+                        <div class="tier-box-title">TICKET TIER PRICING (₱)</div>
+                        <div class="row-2">
+                            <div>
+                                <label for="vipPrice"><span class="vip-dot"></span> VIP Tier (₱)</label>
+                                <input type="number" id="vipPrice" value="1500" min="0" required>
+                            </div>
+                            <div>
+                                <label for="stdPrice"><span class="std-dot"></span> Standard Tier (₱)</label>
+                                <input type="number" id="stdPrice" value="800" min="0" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit">Confirm Venue Booking →</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2>SCHEDULED EVENTS & VENUES</h2>
+                </div>
+
+                <div id="bookingsList">
+                    <div class="booking-item">
+                        <div class="booking-top">
+                            <span class="booking-title">CEU Sportsfest 2026</span>
+                            <span class="badge">Live Event</span>
+                        </div>
+                        <div class="booking-meta">
+                            📍 Grand Royale Gymnasium • 📅 Nov 28, 2026 at 6:00 PM
+                        </div>
+                        <div class="booking-prices">
+                            <span class="price-pill-vip">VIP: ₱1,500</span>
+                            <span class="price-pill-std">Standard: ₱800</span>
+                        </div>
+                    </div>
+
+                    <div class="booking-item">
+                        <div class="booking-top">
+                            <span class="booking-title">CEU Sportsfest 2026</span>
+                            <span class="badge">Confirmed</span>
+                        </div>
+                        <div class="booking-meta">
+                            📍 Kinemerut Open Grounds • 📅 Dec 05, 2026 at 7:00 PM
+                        </div>
+                        <div class="booking-prices">
+                            <span class="price-pill-vip">VIP: ₱1,500</span>
+                            <span class="price-pill-std">Standard: ₱650</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        
+        const dateInput = document.getElementById('eventDate');
+        const nextWeek = new Date();
+        nextWeek.setDate(nextWeek.getDate() + 7);
+        dateInput.value = nextWeek.toISOString().split('T')[0];
+
+        function updateVenueInfo() {
+            const select = document.getElementById('venueSelect').value;
+            const [name, cap, fee] = select.split('|');
+            document.getElementById('venueInfoBox').innerHTML = `
+                <span>Max Capacity: <strong>${cap} seats</strong></span>
+                <span>Venue Rental Fee: <strong>${fee}</strong></span>
+            `;
+        }
+
+        document.getElementById('venueForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const title = document.getElementById('eventName').value;
+            const venueName = document.getElementById('venueSelect').value.split('|')[0];
+            const dateVal = document.getElementById('eventDate').value;
+            const timeVal = document.getElementById('eventTime').value;
+            const vip = Number(document.getElementById('vipPrice').value).toLocaleString();
+            const std = Number(document.getElementById('stdPrice').value).toLocaleString();
+
+            const formattedDate = new Date(dateVal).toLocaleDateString('en-US', {
+                month: 'short', day: 'numeric', year: 'numeric'
+            });
+
+            let [hours, mins] = timeVal.split(':');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12 || 12;
+            const formattedTime = `${hours}:${mins} ${ampm}`;
+
+            const newCard = document.createElement('div');
+            newCard.className = 'booking-item';
+            newCard.innerHTML = `
+                <div class="booking-top">
+                    <span class="booking-title">${title}</span>
+                    <span class="badge">Confirmed</span>
+                </div>
+                <div class="booking-meta">
+                    📍 ${venueName} • 📅 ${formattedDate} at ${formattedTime}
+                </div>
+                <div class="booking-prices">
+                    <span class="price-pill-vip">VIP: ₱${vip}</span>
+                    <span class="price-pill-std">Standard: ₱${std}</span>
+                </div>
+            `;
+
+            const list = document.getElementById('bookingsList');
+            list.insertBefore(newCard, list.firstChild);
+            const cap = parseInt(document.getElementById('venueSelect').value.split('|')[1].replace(/,/g,''));
+const evs = JSON.parse(localStorage.getItem('tickora_events_v1') || '[]');
+evs.unshift({ id:'EVT-'+Date.now(), name:title, category:'Other', venue:venueName, date:dateVal,
+  time:formattedTime, description:'', capacity:cap, sold:0, status:'Published',
+  tiers:[{name:'VIP',price:+document.getElementById('vipPrice').value,capacity:Math.round(cap*0.2)},
+         {name:'Standard',price:+document.getElementById('stdPrice').value,capacity:Math.round(cap*0.8)}] });
+localStorage.setItem('tickora_events_v1', JSON.stringify(evs));
+            document.getElementById('eventName').value = '';
+        });
+    </script>
+</body>
+</html>
